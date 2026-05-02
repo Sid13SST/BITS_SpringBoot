@@ -1,0 +1,9 @@
+com\example\booksauthors\config\DataInitializer.class
+com\example\booksauthors\controller\AppController.class
+com\example\booksauthors\service\AuthorService.class
+com\example\booksauthors\BooksAuthorsApplication.class
+com\example\booksauthors\model\Author.class
+com\example\booksauthors\model\Book.class
+com\example\booksauthors\repository\AuthorRepository.class
+com\example\booksauthors\service\BookService.class
+com\example\booksauthors\repository\BookRepository.class

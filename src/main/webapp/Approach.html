@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Approach & Implementation Report</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.6;
+            margin: 40px auto;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+        h1 { font-size: 2.2rem; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        h2 { font-size: 1.6rem; color: #1e293b; margin-top: 30px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+        h3 { font-size: 1.2rem; color: #334155; }
+        pre { background-color: #f1f5f9; padding: 16px; border-radius: 8px; font-size: 0.9rem; overflow-x: auto; color: #0f172a; border: 1px solid #e2e8f0; }
+        code { font-family: monospace; }
+        img { max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin: 15px 0; }
+        .info-box { background-color: #f8fafc; border-left: 4px solid #38bdf8; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
+        .meta { color: #64748b; font-size: 0.95rem; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <h1>Project Approach & Implementation Report</h1>
+    <div class="meta">
+        <strong>Project Name:</strong> Books and Authors Directory Management System<br>
+        <strong>Framework:</strong> Spring Boot 3<br>
+        <strong>Database:</strong> H2 In-Memory Database<br>
+        <strong>Repository URL:</strong> <a href="https://github.com/Sid13SST/BITS_SpringBoot">https://github.com/Sid13SST/BITS_SpringBoot</a>
+    </div>
+
+    <h2>1. Entity Relationship Design</h2>
+    <p>We chose <strong>Author</strong> and <strong>Book</strong> as our entities to build a bidirectional <strong>One-to-Many</strong> relationship:</p>
+    <ul>
+        <li>An <strong>Author</strong> can write many books (<code>@OneToMany</code>).</li>
+        <li>A <strong>Book</strong> belongs to a single author (<code>@ManyToOne</code>).</li>
+    </ul>
+    
+    <div class="info-box">
+        <strong>Author Entity Attributes:</strong> id, name, nationality, books<br>
+        <strong>Book Entity Attributes:</strong> id, title, isbn, genre, price, author
+    </div>
+
+    <h2>2. Implementation Details & Operations</h2>
+
+    <h3>2.1 Populate Database</h3>
+    <p>A DataInitializer component running upon startup seeds exactly 10 authors and 10 books into the database.</p>
+    <pre><code>@Component
+public class DataInitializer implements CommandLineRunner {
+    // Saves exactly 10 Authors and 10 Books to DB
+}</code></pre>
+
+    <h3>2.2 Create Operation</h3>
+    <p>Created JSP forms to add authors or books. Exception handling catches integrity violations (like duplicate ISBNs) to display friendly error messages.</p>
+    <pre><code>@PostMapping("/authors/add")
+public String addAuthor(@ModelAttribute("author") Author author, Model model) {
+    try {
+        authorService.saveAuthor(author);
+        return "redirect:/";
+    } catch (Exception e) {
+        model.addAttribute("error", "Error creating author");
+        return "add-author";
+    }
+}</code></pre>
+
+    <h3>2.3 Read Operation</h3>
+    <p>Loads entities using a custom repository query with an explicit <strong>INNER JOIN FETCH</strong> to fetch books with their authors.</p>
+    <pre><code>@Query("SELECT b FROM Book b INNER JOIN FETCH b.author")
+List&lt;Book&gt; findAllBooksWithAuthorInnerJoin();</code></pre>
+
+    <h3>2.4 Update Operation</h3>
+    <p>Provides update forms loaded with existing data, handling updates to Author/Book details and updating existing relationships.</p>
+
+    <h2>3. Challenges Faced & How We Overcame Them</h2>
+    <ul>
+        <li><strong>JSP & Jakarta EE Support:</strong> Standard JSPs in Spring Boot 3 use <code>jakarta</code>. Included matching <code>jakarta.servlet.jsp.jstl</code> dependencies and configured as WAR packaging.</li>
+        <li><strong>Port Collision:</strong> Port <code>8080</code> was in use, so we adjusted configuration to port <code>8081</code>.</li>
+        <li><strong>Lazy Initialization Exceptions:</strong> Addressed via customized queries incorporating <code>INNER JOIN FETCH</code> to load relationships eagerly.</li>
+    </ul>
+
+    <h2>4. Manual Verification Screenshots</h2>
+    <h3>Home Page & Listing Data</h3>
+    <img src="screenshots/homepage_lists_verification_1777747173114.png" alt="Listing Verification Screen" />
+    
+    <h3>Filtered Results & Update Action</h3>
+    <img src="screenshots/updated_author_list_1777747261037.png" alt="Update and Filter Action Screen" />
+
+</body>
+</html>

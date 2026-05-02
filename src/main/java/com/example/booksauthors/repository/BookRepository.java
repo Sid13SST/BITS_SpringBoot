@@ -1,0 +1,19 @@
+package com.example.booksauthors.repository;
+
+import com.example.booksauthors.model.Book;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface BookRepository extends JpaRepository<Book, Long> {
+
+    @Query("SELECT b FROM Book b INNER JOIN FETCH b.author a WHERE a.nationality = :nationality")
+    List<Book> findBooksByAuthorNationality(@Param("nationality") String nationality);
+
+    @Query("SELECT b FROM Book b INNER JOIN FETCH b.author")
+    List<Book> findAllBooksWithAuthorInnerJoin();
+}
